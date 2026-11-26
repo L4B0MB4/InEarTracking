@@ -1,0 +1,8 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Personal data: calibration / test crops of your face and ears, trained model,
+# ignore list. Never commit these.
+data/

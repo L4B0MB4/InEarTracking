@@ -1,8 +1,9 @@
 # Headphone Detector
 
 Uses your webcam to detect whether you're wearing in-ear headphones, per ear.
-Lightweight: one Python file, only OpenCV + numpy plus a 230 KB face model,
-about 5 ms of work per check at the default 8 checks/second.
+Lightweight: one Python file, only OpenCV + numpy plus two small models
+(face: 230 KB, ear features: 14 MB), about 10 ms of work per check at the
+default 8 checks/second.
 
 ## How it works
 
@@ -12,8 +13,10 @@ about 5 ms of work per check at the default 8 checks/second.
    distance gives the size, the eye line the tilt, the nose position the head
    turn. An ear turned away from the camera counts as hidden and keeps its
    last state.
-3. Each ear has its own small model, trained on **your** face, that decides
-   "earbud" / "no earbud". Results are smoothed over time so they don't flicker.
+3. A small pretrained image network (**MobileNetV2**) turns each ear patch
+   into 1280 features, and each ear has its own small model, trained on
+   **your** face, that decides "earbud" / "no earbud". Results are smoothed
+   over time so they don't flicker.
 
 ## Setup (already done in this folder)
 
@@ -25,6 +28,11 @@ python -m venv .venv
 The face model `models/face_detection_yunet_2023mar.onnx` comes from
 [OpenCV's model zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet)
 (SHA-256 `8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4`).
+The ear-feature model `models/image_classification_mobilenetv2_2022apr.onnx`
+comes from the [same zoo](https://github.com/opencv/opencv_zoo/tree/main/models/image_classification_mobilenet)
+(SHA-256 `c0c3f76d93fa3fd6580652a45618618a220fced18babf65774ed169de0432ad5`).
+On held-out live sessions it beat the older hand-made features
+(right / left ear: 96.8% / 89.1% vs 89.7% / 85.6%).
 
 **Check where the ear boxes land** (no model needed). Each yellow box should
 sit on an ear, also when you turn your head:

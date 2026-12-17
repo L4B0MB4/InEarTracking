@@ -3,6 +3,8 @@
 __pycache__/
 *.pyc
 
-# Personal data: calibration / test crops of your face and ears, trained model,
-# ignore list. Never commit these.
-data/
+# Personal data: calibration / test crops of your face and ears, ignore list.
+# Never commit these. The one exception is the trained model, which holds
+# only numbers (per-ear weights over the image features), no images.
+data/*
+!data/model.npz

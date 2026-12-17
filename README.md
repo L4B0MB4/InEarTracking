@@ -116,5 +116,11 @@ it clearly moves while yours doesn't.
 ## Privacy
 
 Everything stays on this PC; nothing is uploaded. Calibration and `test` store
-small, low-resolution crops of the areas around your ears (80×120 px) in
+small, low-resolution crops of the areas around your ears (80×100 px) in
 `data/` so the model can be retrained. Delete the `data/` folder to remove them.
+Those crops are git-ignored.
+
+The trained model `data/model.npz` **is** in the repository. It holds only
+numbers (per ear: weights, averages and spreads over the 1280 image features),
+no images. It was trained on one person's face and room, so it works best
+there. Anyone else should run `calibrate --reset` to train their own.

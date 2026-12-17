@@ -89,8 +89,14 @@ HIDDEN_SIN = (0.05, 0.35)
 CTX_W_D, CTX_H_D = 1.6, 2.0
 CTX_W, CTX_H = 80, 100
 # Ear patch inside the context: size and offset in d (dx > 0 = away from face).
-EAR_W_D, EAR_H_D, EAR_DX, EAR_DY = 0.9, 1.1, 0.0, 0.05
+# (A slightly smaller patch, a bit inward, includes less background beside the
+# ear: on a session with a new background (dark blanket, no hoodie) it cut
+# false "in" from 34% / 30% to 8% / 22%, right / left ear.)
+EAR_W_D, EAR_H_D, EAR_DX, EAR_DY = 0.8, 0.9, -0.05, 0.0
 PATCH_W, PATCH_H = 40, 48   # ear patch size fed to the features
+# Probability needed to count an ear as "in" (with +-0.1 hysteresis). Finding
+# earbuds is very reliable, so this leans towards fewer false "in" readings.
+DEFAULT_THRESHOLD = 0.6
 
 # Image-left side of a (non-mirrored) webcam frame is the user's right ear.
 SIDE_NAMES = ("right", "left")
@@ -739,7 +745,7 @@ def score_session(models, d, indent="    "):
         if not m.any():
             continue
         p = np.array([models[s].prob(make_features(c, s)) for c in d["ctx"][m]])
-        ok = (p > 0.5) == (d["truth"][m] == 1)
+        ok = (p > DEFAULT_THRESHOLD) == (d["truth"][m] == 1)
         steps = ""
         if "phase" in d:
             ph = d["phase"][m]
@@ -976,7 +982,7 @@ def describe(on_user_left, on_user_right):
 class EarState:
     """Smoothed probability + hysteresis for both ears."""
 
-    def __init__(self, smoothing=0.7, threshold=0.5):
+    def __init__(self, smoothing=0.7, threshold=DEFAULT_THRESHOLD):
         self.smoothing, self.threshold = smoothing, threshold
         self.reset()
 
@@ -1133,7 +1139,7 @@ def cmd_test(args):
                         if scoring:
                             truth = want[names[side]]
                             scored[side] += 1
-                            raw_ok[side] += (p > 0.5) == truth
+                            raw_ok[side] += (p > DEFAULT_THRESHOLD) == truth
                             if el >= args.prep + 1.5:   # let smoothing settle
                                 state_ok[side] += ears.on[side] == truth
                                 state_n[side] += 1
@@ -1298,8 +1304,9 @@ def main():
                    help="no window, just print state changes (lightest)")
     r.add_argument("--fps", type=float, default=8,
                    help="detections per second (default 8; lower = less CPU)")
-    r.add_argument("--threshold", type=float, default=0.5,
-                   help="probability needed to count an ear as 'in' (default 0.5)")
+    r.add_argument("--threshold", type=float, default=DEFAULT_THRESHOLD,
+                   help="probability needed to count an ear as 'in' "
+                        f"(default {DEFAULT_THRESHOLD})")
     r.add_argument("--smoothing", type=float, default=0.7,
                    help="0..1, higher = steadier but slower to react (default 0.7)")
     r.add_argument("--hold", type=float, default=2.0,

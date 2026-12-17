@@ -107,7 +107,10 @@ it clearly moves while yours doesn't.
   sideways, and after 2 s it reports `no face`.
 - If left/right are swapped, add `--swap-sides`.
 - Flickering? Raise `--smoothing` (e.g. 0.85). Wrong one way? Adjust
-  `--threshold` (e.g. 0.6 makes "in" harder to trigger).
+  `--threshold` (default 0.6; e.g. 0.7 makes "in" harder to trigger).
+- **False "in" after changing clothes or what's behind you** (e.g. a dark
+  blanket next to your ears)? Run `test` + `train` once in the new setting so
+  the model learns it as "no earbud".
 - Other camera: `--camera 1` (goes before the command: `hd --camera 1 run`).
 
 ## Privacy
